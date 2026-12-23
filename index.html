@@ -3,13 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amended</title>
+<title>Amended — Keep the letter. Find the gap.</title>
+<meta name="description" content="A small game about everyday rules, loopholes, and amendments, judged by an AI that must quote the rule.">
 <link rel="stylesheet" href="css/style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 </head>
 <body>
-<header><h1>Amended</h1><polli-connect budget="1" expiry="1" models="openai/gpt-6-luna"></polli-connect></header>
-<main></main>
+<header>
+<div class="masthead"><h1>Amended</h1><span class="masthead-sub">Rule Office / Loophole Desk</span></div>
+<polli-connect budget="1" expiry="1" models="openai/gpt-6-luna"></polli-connect>
+</header>
+<main>
+<div id="view"></div>
+<p id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+</main>
 <footer><a href="https://pollinations.ai/?ref=badge"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" height="28"></a></footer>
 <script type="module" src="js/app.js"></script>
 </body>
