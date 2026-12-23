@@ -2,6 +2,10 @@
 
 [![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
 
+**Play:** https://patbing.github.io/amended/
+
+![amended in a live round](screenshot.png)
+
 Amended is a small game about rules with gaps in them. You write a plan that keeps the exact words of a rule and still gets you what you want, and an AI judge rules on that plan. When the judge finds a clean loophole, the rule gets a new numbered clause that closes only that gap, and then you try again against the longer rule.
 
 ## Rules
@@ -53,3 +57,7 @@ node --check js/cases.js
 node --check js/demo.js
 node --check js/engine.js
 ```
+
+## Made with
+
+Built with AI coding agents: DeepSeek V4.1 Flash wrote most of the code, Claude set the rules, ran live rounds and fixed what they showed.
