@@ -224,6 +224,17 @@ export function finalAction(review) {
     return { action: "error" };
 }
 
+/**
+ * What a failed request did and did not cost. The game never changes, but every
+ * answer that arrived, usable or not, may have used credit. So may a request that timed out.
+ */
+export function failureNote({ answers = 0, timedOut = false } = {}) {
+    const game = "Your lives and the rule did not change.";
+    const requests = answers + (timedOut ? 1 : 0);
+    if (requests === 0) return game;
+    return `${game} ${requests === 1 ? "The request" : "Both requests"} may still have used credit.`;
+}
+
 export function describeProblems(problems) {
     if (!Array.isArray(problems) || problems.length === 0) return "The answer did not pass the checks.";
     return problems.map((item) => item.message).join(" ");

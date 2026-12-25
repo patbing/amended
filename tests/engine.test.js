@@ -26,6 +26,7 @@ import {
     checkAmendment,
     verdictFor,
     reviewAnswer,
+    failureNote,
     finalAction,
     describeProblems,
     newGame,
@@ -363,6 +364,15 @@ test("reviewAnswer: Loophole needs a valid amendment; other verdicts ignore it",
     const pointlessLong = reviewOf({ reaches_want: false, amendment: WORDS_26 });
     assert.equal(pointlessLong.ok, true);
     assert.equal(pointlessLong.verdict, POINTLESS);
+});
+
+test("failureNote says when a failed request may still have used credit", () => {
+    const game = "Your lives and the rule did not change.";
+    assert.equal(failureNote(), game, "refused before any answer: nothing to warn about");
+    assert.equal(failureNote({ answers: 1 }), `${game} The request may still have used credit.`);
+    assert.equal(failureNote({ timedOut: true }), `${game} The request may still have used credit.`);
+    assert.equal(failureNote({ answers: 2 }), `${game} Both requests may still have used credit.`);
+    assert.equal(failureNote({ answers: 1, timedOut: true }), `${game} Both requests may still have used credit.`);
 });
 
 test("finalAction: apply, dismiss after a clause failure, error for other bad shapes", () => {

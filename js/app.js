@@ -18,6 +18,7 @@ import {
     validatePlan,
     validateAppeal,
     reviewAnswer,
+    failureNote,
     finalAction,
     newGame,
     ruleText,
@@ -679,6 +680,7 @@ async function runRequest(request) {
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 60000);
+    let answers = 0;
     try {
         const baseMessages = request.kind === "plan"
             ? buildJudgeMessages(game, request.plan)
@@ -686,14 +688,16 @@ async function runRequest(request) {
         const rule = ruleText(game);
 
         const first = await fetchAnswer(baseMessages, controller.signal);
+        answers = 1;
         let raw = first.raw;
         let review = first.parseOk ? reviewAnswer(first.raw, rule) : unreadableReview();
 
         if (!review.ok) {
-            updateProgress("The first answer did not pass the checks. Asking the judge once more with the reason.");
+            updateProgress("The first answer did not pass the checks. Asking the judge once more with the reason. This second request may also use credit.");
             announce("The judge's answer did not pass the checks. Asking once more.");
             const retryMessages = buildRetryMessages(baseMessages, raw, review.problems);
             const second = await fetchAnswer(retryMessages, controller.signal);
+            answers = 2;
             raw = second.raw;
             review = second.parseOk ? reviewAnswer(second.raw, rule) : unreadableReview();
         }
@@ -715,11 +719,11 @@ async function runRequest(request) {
         } else if (action.action === "error") {
             ui.error = {
                 title: "The judge's answer could not be used",
-                message: "The judge sent an answer in the wrong form twice, so nothing was counted. Nothing was lost. Try again.",
+                message: `The judge sent an answer in the wrong form twice, so nothing was counted. ${failureNote({ answers })} Try again.`,
                 canRetry: true,
             };
             ui.focusTarget = "error-title";
-            announce("The judge's answer could not be used. Nothing was lost. Try again.");
+            announce(`The judge's answer could not be used. ${failureNote({ answers })} Try again.`);
         } else {
             const result = request.kind === "plan"
                 ? applyRuling(ui.game, request.plan, action.verdict, action.answer)
@@ -739,11 +743,11 @@ async function runRequest(request) {
             : (err && typeof err.message === "string" && err.message.trim() ? err.message.trim() : "Something went wrong.");
         ui.error = {
             title: timedOut ? "The judge took too long" : "The request did not go through",
-            message: `${rawMessage} Nothing was lost. Try again when you are ready.`,
+            message: `${rawMessage} ${failureNote({ answers, timedOut })} Try again when you are ready.`,
             canRetry: true,
         };
         ui.focusTarget = "error-title";
-        announce(`Something went wrong. ${rawMessage} Nothing was lost. Try again.`);
+        announce(`Something went wrong. ${rawMessage} ${failureNote({ answers, timedOut })} Try again.`);
     } finally {
         clearTimeout(timer);
         ui.busy = false;
